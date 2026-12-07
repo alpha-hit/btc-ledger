@@ -179,10 +179,18 @@ class Signals:
             self.trend = 0
             return
         # 32-candle momentum: close vs the close 32 candles ago.
-        self.mom = bps_change(close_p, closes[-MOM_N - 1])
+        old = closes[-MOM_N - 1]
+        if old <= 0 or close_p <= 0:
+            self.mom = 0
+            self.trend = 0
+            return
+        self.mom = bps_change(close_p, old)
         # Trend: fast average (last 8 closes) vs slow average (last 32).
         fast = sum(closes[-FAST_N:])
         slow = sum(closes[-SLOW_N:])
+        if slow <= 0:
+            self.trend = 0
+            return
         # (fast/8 - slow/32) / (slow/32) in bps == (4*fast - slow)*10000/(4*slow)
         self.trend = (4 * fast - slow) * 10000 // (4 * slow)
 
